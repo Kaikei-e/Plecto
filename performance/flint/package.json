@@ -6,9 +6,6 @@
     "plot": "node plot.mjs"
   },
   "dependencies": {
-    "flint-chart-mcp": "1.0.1"
-  },
-  "overrides": {
-    "zod": "^4.6.6"
+    "flint-chart-mcp": "1.1.1"
   }
 }

@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           components: rustfmt
@@ -137,11 +137,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
       - name: Install docdag (version-pinned)
-        run: go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.6.0
+        run: go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.8.0
       # checkout leaves no remote-tracking ref for a PR's base branch, so fetch the one branch the
       # immutability check reads. BASE_REF goes through the environment rather than being expanded
       # into the script, so the branch name is data and never shell.
@@ -164,7 +164,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           components: clippy
@@ -207,7 +207,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           # Default features build only the zero-WASI guests (build.rs) — no wasip2 here.
@@ -252,7 +252,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           targets: wasm32-unknown-unknown, wasm32-wasip2, wasm32-wasip3
@@ -278,24 +278,24 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.261.0/wasm-tools-1.261.0-x86_64-linux.tar.gz
-          echo "ad62b2176037e93e1348cb65d6212d128ca9f097b63d155569f25215818ff7b1  wasm-tools.tar.gz" | sha256sum -c -
-          curl -sSL -o wit-bindgen.tar.gz https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.62.0/wit-bindgen-0.62.0-x86_64-linux.tar.gz
-          echo "3e81cc6523729f7532b4aa7968648a04abf0c711b7d1677150e9121f4e6458fe  wit-bindgen.tar.gz" | sha256sum -c -
+          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.263.0/wasm-tools-1.263.0-x86_64-linux.tar.gz
+          echo "21c036c1740a0552124c79c6e2170cb61c5b016005671a6d5bc06cf642165431  wasm-tools.tar.gz" | sha256sum -c -
+          curl -sSL -o wit-bindgen.tar.gz https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.63.0/wit-bindgen-0.63.0-x86_64-linux.tar.gz
+          echo "bf4efe883ab70d34a4740253911dda20caf895d58a003af58369506b04684cbe  wit-bindgen.tar.gz" | sha256sum -c -
           curl -sSL -o wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz
           echo "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4  wasi-sdk.tar.gz" | sha256sum -c -
           tar xzf wasm-tools.tar.gz && tar xzf wit-bindgen.tar.gz && tar xzf wasi-sdk.tar.gz
-          echo "${{ runner.temp }}/wasm-tools-1.261.0-x86_64-linux" >> "$GITHUB_PATH"
-          echo "${{ runner.temp }}/wit-bindgen-0.62.0-x86_64-linux" >> "$GITHUB_PATH"
+          echo "${{ runner.temp }}/wasm-tools-1.263.0-x86_64-linux" >> "$GITHUB_PATH"
+          echo "${{ runner.temp }}/wit-bindgen-0.63.0-x86_64-linux" >> "$GITHUB_PATH"
           echo "WASI_SDK_PATH=${{ runner.temp }}/wasi-sdk-34.0-x86_64-linux" >> "$GITHUB_ENV"
       - name: Install MoonBit
         run: |
           set -euo pipefail
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.4"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "26"
@@ -305,8 +305,8 @@ jobs:
           set -euo pipefail
           curl -sSL -o tinygo.tar.gz https://github.com/tinygo-org/tinygo/releases/download/v0.44.0/tinygo0.44.0.linux-amd64.tar.gz
           echo "ed0f45543a49ff2a99120a5a1b8814a0750e1fda1a66f8e2a0a172576134aaf9  tinygo.tar.gz" | sha256sum -c -
-          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.1/wkg-x86_64-unknown-linux-gnu
-          echo "235ecf455e11b8b146e00f24f24c95b573cfe6a432f332358463b229311cec57  wkg" | sha256sum -c -
+          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.3/wkg-x86_64-unknown-linux-gnu
+          echo "6ab856bc447325e3ced12708af76357f31f8d4222208e2ae27371233dcb3a5f1  wkg" | sha256sum -c -
           chmod +x wkg
           mkdir -p wkg-bin && mv wkg wkg-bin/
           tar xzf tinygo.tar.gz
@@ -376,7 +376,7 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           targets: wasm32-unknown-unknown, wasm32-wasip2
@@ -419,7 +419,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           targets: wasm32-unknown-unknown, wasm32-wasip2
@@ -437,10 +437,10 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.261.0/wasm-tools-1.261.0-x86_64-linux.tar.gz
-          echo "ad62b2176037e93e1348cb65d6212d128ca9f097b63d155569f25215818ff7b1  wasm-tools.tar.gz" | sha256sum -c -
+          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.263.0/wasm-tools-1.263.0-x86_64-linux.tar.gz
+          echo "21c036c1740a0552124c79c6e2170cb61c5b016005671a6d5bc06cf642165431  wasm-tools.tar.gz" | sha256sum -c -
           tar xzf wasm-tools.tar.gz
-          echo "${{ runner.temp }}/wasm-tools-1.261.0-x86_64-linux" >> "$GITHUB_PATH"
+          echo "${{ runner.temp }}/wasm-tools-1.263.0-x86_64-linux" >> "$GITHUB_PATH"
       - name: Reference filter release-parity build (ADR 000080)
         working-directory: .
         run: ./scripts/build-reference-filters.sh "${{ runner.temp }}/shelf"
@@ -461,7 +461,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           components: clippy
@@ -536,7 +536,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: plecto/Cargo.toml
           # `sources` also gates crate origin (only crates.io), catching a typosquat / unexpected
@@ -554,13 +554,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          version=0.20.2
+          version=0.22.2
           archive="${RUNNER_TEMP}/cargo-deny.tar.gz"
           tool_dir="${RUNNER_TEMP}/cargo-deny"
           # Official EmbarkStudios release asset, SHA-256 pinned (not a mutable tag).
           curl -fsSL -o "${archive}" \
             "https://github.com/EmbarkStudios/cargo-deny/releases/download/${version}/cargo-deny-${version}-x86_64-unknown-linux-musl.tar.gz"
-          echo "9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f  ${archive}" | sha256sum -c -
+          echo "9f831cfb5d03a5093c0810091a7bd3b5e4724a1288cbe5718d8ce8cef2590adf  ${archive}" | sha256sum -c -
           mkdir -p "${tool_dir}"
           tar xzf "${archive}" -C "${tool_dir}"
           cargo_deny="${tool_dir}/cargo-deny-${version}-x86_64-unknown-linux-musl/cargo-deny"

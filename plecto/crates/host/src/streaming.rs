@@ -74,6 +74,7 @@ fn build_engine() -> Result<Engine> {
     // wide-arithmetic default-on; explicitly disabled to keep the engine's wasm feature surface
     // deny-by-default. wasmtime 50 audit: nothing newly default-on on Cranelift (compact-imports,
     // component-model canonical-names, and component-model accessors ship opt-in and stay off).
+    // wasmtime 51 audit: nothing newly default-on on Cranelift (`WASM3 | WIDE_ARITHMETIC` unchanged).
     config.wasm_gc(false);
     config.wasm_exceptions(false);
     config.wasm_wide_arithmetic(false);

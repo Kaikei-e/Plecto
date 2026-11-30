@@ -58,7 +58,7 @@ jobs:
       - name: Free disk space for the wasmtime/cranelift build
         if: runner.environment == 'github-hosted'
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc || true
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           # wasm32-unknown-unknown: plecto-host's build.rs builds the header-only guest fixture the
@@ -87,7 +87,7 @@ jobs:
       - name: Free disk space for the wasmtime/cranelift build
         if: runner.environment == 'github-hosted'
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc || true
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           targets: wasm32-unknown-unknown

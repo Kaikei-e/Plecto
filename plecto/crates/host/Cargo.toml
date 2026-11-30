@@ -49,7 +49,7 @@ polyglot-conformance = []
 # WASI (wasi:http/proxy interfaces — no fs/sockets/env) and drives an async `stream<u8>` body filter
 # on wasmtime's component-model-async. Building the fixture also needs `rustup target add
 # wasm32-wasip3`. Stays out of the default build until wit-bindgen async matures (wasm32-wasip3
-# reached Tier 2 in Rust 1.100.0; promotion waits on wasmtime 51 / ADR 000114 and its own ADR).
+# reached Tier 2 in Rust 1.100.0; promotion waits on its own ADR and server-side wiring).
 streaming-body = ["dep:wasmtime-wasi", "wasmtime/component-model-async"]
 # Experimental outbound HTTP capability for filters (ADR 000036): lends `wasi:http/outgoing-handler`
 # through the same deny-by-default Linker, gated per-filter by an operator allowlist + an SSRF guard
@@ -201,15 +201,15 @@ prost = "0.14"
 # which is still open on RUSTSEC-2023-0071 (Marvin Attack timing side-channel) with no patched
 # version — `deny.toml` blocks it on sight and clears advisories by replacing the crate, not by
 # an ignore-list entry.
-jsonwebtoken = { version = "11", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
 serde = { workspace = true, features = ["derive"] }
 base64 = "0.23"
 # wat: hand-write the pathological components the static contract gate has to classify (a guest
 # importing `wasi:*`, a bare core module) without needing a guest toolchain. Test-only and NOT held
-# to the 0.261 series `wit-component` above is pinned to: a text-format parser has no encoder parity
+# to the 0.263 series `wit-component` above is pinned to: a text-format parser has no encoder parity
 # to keep, so it tracks the latest wasm-tools line (the duplicate `wasmparser` / `wasm-encoder`
 # entries in Cargo.lock are its).
-wat = "1.261"
+wat = "1.263"
 
 [[bench]]
 name = "wasm"

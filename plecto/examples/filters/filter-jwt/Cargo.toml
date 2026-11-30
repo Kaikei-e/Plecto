@@ -8,7 +8,7 @@
 # the outbound-http host's wasmtime-wasi grant. Declares its own [workspace].
 [package]
 name = "filter-jwt"
-version = "0.1.12"
+version = "0.1.13"
 edition = "2024"
 license = "Apache-2.0"
 
@@ -16,19 +16,17 @@ license = "Apache-2.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-wit-bindgen = "0.62"
+wit-bindgen = "0.63"
 wasi = "0.14"
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
-# The RustCrypto trio below is HELD on the digest 0.10 generation, deliberately: `rsa` 0.9 is
-# still the newest rsa, and it requires sha2 ^0.10.6 / signature >2.0,<2.3, while p256 0.14
-# requires sha2 ^0.11 / signature ^3. Moving p256 alone would link a SECOND copy of
-# sha2 / digest / signature / pkcs8 / spki into this guest's component — two hash stacks in a
-# verify-only filter we ship as an artifact. Move all three together once rsa reaches digest 0.11.
-sha2 = { version = "0.10", default-features = false }
-p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pkcs8", "pem"] }
-rsa = { version = "0.9", default-features = false, features = ["sha2"] }
-signature = { version = "2", default-features = false }
+# RustCrypto verify-only trio unified on digest 0.11 / signature 3 (no `getrandom`, so no
+# `wasi:random` import). `encoding` enables pkcs8/spki PEM decoding and `pkcs1v15` enables RS256
+# signature verification (opt-in since rsa 0.10).
+sha2 = { version = "0.11", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa", "pkcs8", "pem"] }
+rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"] }
+signature = { version = "3", default-features = false }
 
 [workspace]

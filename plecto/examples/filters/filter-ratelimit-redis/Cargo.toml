@@ -13,7 +13,7 @@ license = "Apache-2.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-wit-bindgen = "0.62"
+wit-bindgen = "0.63"
 # Pre-generated wasi 0.2 bindings for the outbound TCP dialogue (wasi:sockets + wasi:io).
 wasi = "0.14"
 

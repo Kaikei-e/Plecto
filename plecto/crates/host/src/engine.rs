@@ -33,6 +33,8 @@ pub(crate) fn build_engine(alloc: Allocation) -> Result<Engine> {
     // wasm feature surface deny-by-default.
     // wasmtime 50 audit: nothing newly default-on on Cranelift (compact-imports, component-model
     // canonical-names, and component-model accessors ship opt-in and stay off).
+    // wasmtime 51 audit: nothing newly default-on on Cranelift (`Config::features()` still starts
+    // from `WasmFeatures::WASM3 | WasmFeatures::WIDE_ARITHMETIC`; `component-model-map` stays off).
     config.wasm_gc(false);
     config.wasm_exceptions(false);
     config.wasm_wide_arithmetic(false);

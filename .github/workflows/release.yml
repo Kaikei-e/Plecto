@@ -235,14 +235,14 @@ jobs:
           sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
       - name: SBOM (syft)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           file: plecto/target/release/plecto
           format: spdx-json
           output-file: ${{ steps.package.outputs.name }}.spdx.json
           upload-artifact: false
           upload-release-assets: false
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign artifacts (cosign keyless)
         env:
           # env indirection, not inline ${{ }} in the script: the shell sees a variable, never
@@ -370,7 +370,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Create, push, and sign one multi-arch manifest list per profile
         # One sequential loop, not a profile matrix: both digests land in one artifact for the
         # single release-notes writer below (ADR 000079 — no parallel read-modify-write).
@@ -429,8 +429,8 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.1/wkg-x86_64-unknown-linux-gnu
-          echo "235ecf455e11b8b146e00f24f24c95b573cfe6a432f332358463b229311cec57  wkg" | sha256sum -c -
+          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.3/wkg-x86_64-unknown-linux-gnu
+          echo "6ab856bc447325e3ced12708af76357f31f8d4222208e2ae27371233dcb3a5f1  wkg" | sha256sum -c -
           chmod +x wkg
           mkdir -p wkg-bin && mv wkg wkg-bin/
           echo "${{ runner.temp }}/wkg-bin" >> "$GITHUB_PATH"
@@ -527,7 +527,7 @@ jobs:
           persist-credentials: false
       # Same toolchain shape as ci.yml's build job: rust-toolchain.toml pins the channel and
       # wasm32-unknown-unknown; wasm32-wasip2 (the outbound guests' target) is added here.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: "1.100.0"
           targets: wasm32-unknown-unknown, wasm32-wasip2
@@ -535,18 +535,18 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.261.0/wasm-tools-1.261.0-x86_64-linux.tar.gz
-          echo "ad62b2176037e93e1348cb65d6212d128ca9f097b63d155569f25215818ff7b1  wasm-tools.tar.gz" | sha256sum -c -
+          curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.263.0/wasm-tools-1.263.0-x86_64-linux.tar.gz
+          echo "21c036c1740a0552124c79c6e2170cb61c5b016005671a6d5bc06cf642165431  wasm-tools.tar.gz" | sha256sum -c -
           tar xzf wasm-tools.tar.gz
-          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.1/wkg-x86_64-unknown-linux-gnu
-          echo "235ecf455e11b8b146e00f24f24c95b573cfe6a432f332358463b229311cec57  wkg" | sha256sum -c -
+          curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.3/wkg-x86_64-unknown-linux-gnu
+          echo "6ab856bc447325e3ced12708af76357f31f8d4222208e2ae27371233dcb3a5f1  wkg" | sha256sum -c -
           chmod +x wkg
           mkdir -p wkg-bin && mv wkg wkg-bin/
-          echo "${{ runner.temp }}/wasm-tools-1.261.0-x86_64-linux" >> "$GITHUB_PATH"
+          echo "${{ runner.temp }}/wasm-tools-1.263.0-x86_64-linux" >> "$GITHUB_PATH"
           echo "${{ runner.temp }}/wkg-bin" >> "$GITHUB_PATH"
       - name: Install syft
-        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

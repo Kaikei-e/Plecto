@@ -1,4 +1,4 @@
-# SPIKE host (throwaway). wasmtime 50 (same pin as the production host) with component-model-async,
+# SPIKE host (throwaway). wasmtime 51 (same pin as the production host) with component-model-async,
 # driving the streaming guest. Its own [workspace] so the native plecto/ workspace is untouched.
 [package]
 name = "streaming-host"
@@ -11,8 +11,8 @@ name = "streaming-host"
 path = "src/main.rs"
 
 [dependencies]
-wasmtime = { version = "50.0.3", default-features = false, features = ["async", "component-model", "component-model-async", "cranelift", "runtime", "std"] }
-wasmtime-wasi = "50.0.3"
+wasmtime = { version = "51.0.0", default-features = false, features = ["async", "component-model", "component-model-async", "cranelift", "runtime", "std"] }
+wasmtime-wasi = "51.0.0"
 tokio = { version = "1", features = ["macros", "rt"] }
 
 [workspace]

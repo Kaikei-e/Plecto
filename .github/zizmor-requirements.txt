@@ -2,5 +2,5 @@
 # Hash-pinned (pip --require-hashes): the sha256 is the linux-x86_64 manylinux wheel, the only
 # platform CI installs on. Bump the version and hash together (pip download zizmor==X.Y.Z
 # --no-deps && sha256sum the wheel).
-zizmor==1.32.0 \
-    --hash=sha256:84a6acb975accc13408786a2bd274b572537ca19c933ebbc13e78f3988562071
+zizmor==1.33.1 \
+    --hash=sha256:49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151

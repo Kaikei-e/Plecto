@@ -12,7 +12,6 @@ use wit_bindgen::StreamResult;
 wit_bindgen::generate!({
     path: "../wit",
     world: "streaming-filter",
-    async: true,
 });
 
 struct Spike;

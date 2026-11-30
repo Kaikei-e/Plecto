@@ -13,7 +13,6 @@ use wit_bindgen::StreamResult;
 wit_bindgen::generate!({
     path: "../../../wit-streaming",
     world: "streaming-filter",
-    async: true,
 });
 
 use crate::plecto::filter_streaming::types::{Header, HttpResponse};

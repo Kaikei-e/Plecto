@@ -58,8 +58,8 @@ zeroize = { workspace = true }
 tracing-subscriber = { workspace = true }
 # --- Filter Dev Kit (ADR 000065): `plecto dev` / `plecto new-filter` inner loop. ---
 # notify(-debouncer-mini): watch a filter's src/ for changes and debounce the rebuild trigger
-# (~300ms). 8.x is the current stable line; 9.0 was still pre-release as of the ADR's research.
-notify-debouncer-mini = "0.7"
+# (~300ms). 0.8 tracks the stable notify 9.x line.
+notify-debouncer-mini = "0.8"
 # toml_edit: format-preserving rewrite of a dev manifest's `[[filter]].digest` after every
 # rebuild — a plain parse+reserialize (via `toml`/serde) would blow away the operator's own
 # comments and layout in a file `plecto dev` shares write access to with a human.

@@ -15,7 +15,9 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use notify_debouncer_mini::{DebounceEventResult, new_debouncer, notify::RecursiveMode};
+use notify_debouncer_mini::{
+    DebounceEventResult, DebouncedEventBatch, new_debouncer, notify::RecursiveMode,
+};
 use plecto_control::{Control, DevSigner, ResolvedArtifact};
 use plecto_server::serve_with_shutdown;
 use tokio::net::TcpListener;
@@ -103,9 +105,11 @@ fn spawn_watch_loop(
         let _debouncer = debouncer;
         for result in rx {
             let changed = match result {
-                Ok(events) => events
+                Ok(DebouncedEventBatch::Events(events)) => events
                     .iter()
                     .any(|e| path_is_relevant(&e.path, &filter_dir)),
+                Ok(DebouncedEventBatch::Rescan) => true,
+                Ok(_) => false,
                 Err(e) => {
                     tracing::warn!(error = %e, "file watch error");
                     false

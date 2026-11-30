@@ -33,7 +33,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use p256::ecdsa::signature::Verifier as EcdsaVerifier;
 use p256::ecdsa::{Signature as EcdsaSignature, VerifyingKey as EcdsaVerifyingKey};
 use p256::pkcs8::DecodePublicKey;
-use rsa::RsaPublicKey;
+use rsa::PublicKey as RsaPublicKey;
 use rsa::pkcs1v15::{Signature as RsaSignature, VerifyingKey as RsaVerifyingKey};
 use rsa::signature::Verifier as RsaVerifierTrait;
 use serde::Deserialize;
@@ -311,8 +311,13 @@ fn key_from_jwk(jwk: &serde_json::Value) -> Result<Option<KeyedKey>, String> {
                 .get("e")
                 .and_then(|v| v.as_str())
                 .ok_or("jwk missing e")?;
-            let n = rsa::BigUint::from_bytes_be(&b64url_decode(n)?);
-            let e = rsa::BigUint::from_bytes_be(&b64url_decode(e)?);
+            let n_bytes = b64url_decode(n)?;
+            let e_bytes = b64url_decode(e)?;
+            if n_bytes.is_empty() || e_bytes.is_empty() {
+                return Err("rsa jwk: empty n or e".to_string());
+            }
+            let n = rsa::BoxedUint::from_be_slice_vartime(&n_bytes);
+            let e = rsa::BoxedUint::from_be_slice_vartime(&e_bytes);
             let rsa = RsaPublicKey::new(n, e).map_err(|e| format!("rsa jwk: {e}"))?;
             Ok(Some(KeyedKey {
                 kid,

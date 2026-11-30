@@ -121,7 +121,7 @@ fn mint_token_rs256(sub: &str, exp: u64) -> String {
 }
 
 fn mint_token_hs256(sub: &str, exp: u64) -> String {
-    let key = EncodingKey::from_secret(b"not-a-real-secret-either");
+    let key = EncodingKey::from_secret(b"not-a-real-secret-either").expect("encoding key");
     encode(
         &Header::new(Algorithm::HS256),
         &claims(sub, exp, None),
