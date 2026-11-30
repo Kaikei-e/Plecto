@@ -30,6 +30,99 @@ All notable changes to Plecto are documented here. The format follows
   the same supply-chain bar Plecto's own filter loading enforces. Verify commands are in the
   release notes of each release.
 
+## [0.17.0] - 2026-11-30
+
+Minor-line release carrying the wasmtime 50 → 51 major bump ([ADR 000125](docs/ADR/000125.md),
+amending [ADR 000096](docs/ADR/000096.md)), the `redb` 4 → 5 host-state backend bump, the
+`wit-bindgen` 0.63 guest toolchain, and a dependency / CI-pin refresh across every workspace.
+Minor rather than patch because the runtime's types are re-surfaced through public signatures —
+`LoadError::Wasmtime(wasmtime::Error)` and `Host::pooling_allocator_metrics()` — so a downstream
+crate naming wasmtime 50 types cannot compile against this build. `cargo semver-checks` cannot see
+this (the type paths are unchanged), which is the gap the versioning policy above assigns to
+manual judgement (the same call as 0.13.0 and 0.15.0). No WIT contract, manifest schema, CLI, or
+`plecto::access` field change. **Deployed filters do not need a rebuild**: the contract stays at
+`plecto:filter@0.4.0` and all four shipped contract versions keep loading.
+
+Against the crates.io 0.16.3 baseline, `cargo semver-checks` reports no semver update required on
+each of `plecto-host` / `plecto-control` / `plecto-server` (default features; 202 checks pass when
+the release is judged as non-breaking). The T1 perf gate, pooled over 24 rounds with every
+preflight uncontended, fails no invariant: 9 pass and 1 stays inconclusive. `dispatch_floor_us` is
+0.87 ± 0.07 µs in 0.0–1.5 and `apikey_cost_us` 0.56 ± 0.07 µs in −0.2–1.4. `ratelimit_tax_us` is
+−1.17 ± 1.33 µs against −0.6–1.2: in three of the 24 rounds the baseline arm dropped to 40–67k
+rps (from 105–142k) under a mid-round host disturbance, which pulls the mean below the band's
+fast-side edge. The other 21 rounds lie between −1.31 and +0.77 µs, and the interval's upper edge
+(+0.16 µs) is inside the slow-side guard.
+
+### Security
+
+- **`filter-jwt` drops both of its advisory exceptions**: the verify-only RustCrypto stack moves
+  together to `rsa` 0.10 / `p256` 0.14 / `sha2` 0.11 / `signature` 3 (`crypto-bigint` 0.7.11),
+  which clears RUSTSEC-2023-0071 (`rsa` 0.9) and RUSTSEC-2026-0387 (`crypto-bigint` 0.5 via
+  `p256` 0.13). The filter-local `deny.toml` that carried the two ignores is removed, so no
+  independent lockfile in the repository carries an advisory exception any more
+  (`docs/verification.md`). The component still links a single hash / signature / ASN.1 stack and
+  still imports no `wasi:random`. An RSA JWK whose `n` or `e` decodes to zero bytes is rejected
+  with an explicit error before key construction. Published as `filters/jwt` 0.1.13.
+
+### Changed
+
+- **Runtime: wasmtime 50.0.3 → 51.0.0** (`wasmtime-wasi` / `wasmtime-wasi-http` in lockstep, per
+  the workspace's single-declaration rule; the streaming spike host in `spike/streaming-async`
+  follows in its own workspace; [ADR 000125](docs/ADR/000125.md), amending
+  [ADR 000096](docs/ADR/000096.md)). The ADR 000096 proposal audit confirms 51.0.0 introduces no
+  newly default-on Cranelift proposals (the base is still `WASM3 | WIDE_ARITHMETIC`, and
+  `wasm_component_model_map` defaults to `false`); `wasm_gc(false)`, `wasm_exceptions(false)`, and
+  `wasm_wide_arithmetic(false)` stay explicitly pinned in both engine configs. 51.0.0 carries the
+  50.0.x security fixes 0.16.3 already shipped, and adds a default cap on active fibers per store,
+  a WASIp2 `outgoing-handler.handle` resource-leak fix, and a faster return path for host
+  functions that never call the guest's `realloc`. No host source change beyond the engine audit
+  comments. wasmtime 51's MSRV is 1.97.0, below the repository's `rust-version = "1.100"`.
+- **`wit-component` 0.261 → 0.263 and the pinned `wasm-tools` CLI 1.261.0 → 1.263.0** (ADR 000114
+  series parity: wasmtime 51 bundles the 0.263 wasm-tools series). The test-only `wat` follows to
+  1.263, and the duplicate 0.261 `wasmparser` / `wasm-encoder` entries leave `Cargo.lock`.
+- **Guest toolchain: `wit-bindgen` 0.62 → 0.63** across every Rust guest workspace (examples,
+  host fixtures, bench filters, the streaming spike), the `plecto new-filter` template, and the
+  CI `wit-bindgen` CLI. 0.63 was held back while the host was on the 0.261 series; it is in range
+  on 0.263. `wit_bindgen::generate!` no longer takes `async: true` (functions declared `async` in
+  WIT get async bindings by default), so `filter-streaming` and the spike guest drop the option.
+  A filter scaffolded by `plecto new-filter` from this release depends on `wit-bindgen = "0.63"`;
+  filters already built against 0.62 keep loading unchanged.
+- **Reference-filter shelf republished**: `filters/jwt` 0.1.12 → 0.1.13, `filters/cors` 0.2.6 →
+  0.2.7, `filters/apikey` 0.1.12 → 0.1.13, `filters/extauthz` 0.2.4 → 0.2.5 (ADR 000080 — filter
+  tags are immutable). `filter-jwt` changes source and dependencies (see **Security**); the other
+  three have no source change, but the `wit-bindgen` bump changes every entry's component bytes
+  and the `wasm-tools` CLI bump changes the encoding of the two zero-WASI entries. The
+  compatibility matrix (`docs/reference-filters.md`) is updated to match.
+- **Host state backend: `redb` 4.5.0 → 5.0.0.** The on-disk file format stays at version 3, and
+  the encoding change in 5.0 only affects tables holding `Option<&str>` / `Option<String>` /
+  `Option<bool>` / `Option<char>`; Plecto's single state table is `&[u8]` → `&[u8]`, so an
+  existing `[state] backend = "redb"` file opens unchanged and needs no migration. redb 5 locks
+  database files with byte-range locks only, which is incompatible with redb 4.2 and earlier on
+  Linux: do not let a Plecto release older than 0.16.0 (redb 4.2) open a state file that this
+  release has open. An upgrade that overlaps the old and new process on one state file has to
+  start from 0.16.0 or later; stopping the old process first has no such constraint.
+- **`plecto dev` file watching: `notify-debouncer-mini` 0.7 → 0.8** (`notify` 8 → 9). A watcher
+  rescan notice (the backend reported missed events) triggers a rebuild, since the changed paths
+  are unknown at that point.
+  `cargo-deny` allows `BSL-1.0` for `xxhash-rust`, which `notify` 9 brings in.
+- **Dependency refresh** (`plecto/Cargo.lock` and the independent guest / bench lockfiles):
+  `sigstore` 0.15.0 → 0.15.1, `hyper` 1.12.0 → 1.13.0, `h2` 0.4.20 → 0.4.21, `brotli` 9.1.1 →
+  9.1.3, `zstd` 0.14.4 → 0.14.5 (`zstd-sys` 2.2.0, zstd 1.6.0), `clap` 4.6.7 → 4.6.10, `toml`
+  1.2.1 → 1.2.3, and the test-only `jsonwebtoken` 11 → 12, among other patch-level moves.
+- **Polyglot example guests**: `filter-hello-js` and `filter-tokenlimit-js` move
+  `@bytecodealliance/componentize-js` 0.23.0 → 0.24.0 and drop their direct
+  `@bytecodealliance/preview2-shim` dependency; `filter-tokenlimit-go` moves `gjson` 1.20.1 →
+  1.20.7. No filter source change.
+- **CI and release pins**: `wkg` 0.16.1 → 0.16.3, `cargo-deny` 0.20.2 → 0.22.2 (action v2.1.1 →
+  v2.1.5), `zizmor` 1.32.0 → 1.33.1, `docdag` v0.6.0 → v0.8.0, Go 1.27.3 → 1.27.4 (`setup-go`
+  v7.0.0 → v7.1.0), `sbom-action` v0.24.3 → v0.24.4, `cosign-installer` v4.1.3 → v4.1.4, and the
+  `rust-toolchain` action commit (the toolchain itself stays at 1.100.0). `plecto/deny.toml` sets
+  `unmaintained = "all"`: under `cargo-deny` 0.22.2 the default scope does not report an
+  unmaintained transitive dependency, which left the documented RUSTSEC-2026-0543 exception
+  (chrono via `sigstore`) matching nothing; the explicit scope keeps unmaintained crates anywhere
+  in the graph blocking. Performance charting moves `flint-chart-mcp` 1.0.1 → 1.1.1. Development
+  tooling only; nothing ships in the binary.
+
 ## [0.16.3] - 2026-11-21
 
 Patch release: `wasmtime` / `wasmtime-wasi` / `wasmtime-wasi-http` move to 50.0.3 to clear

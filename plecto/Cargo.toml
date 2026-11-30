@@ -10,7 +10,7 @@ members = ["crates/host", "crates/control", "crates/server", "crates/plecto"]
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.16.3"
+version = "0.17.0"
 edition = "2024"
 # MSRV (bp-rust §1): the toolchain rust-toolchain.toml pins for dev/CI, declared so `cargo`
 # gives consumers a proper diagnostic on older compilers instead of a random parse error.
@@ -36,9 +36,9 @@ unsafe_op_in_unsafe_fn = "deny"
 # packaged for crates.io — `cargo package` strips `path` and keeps only `version`, and refuses to
 # package at all without one). Bump `version` here in lockstep with `workspace.package.version`
 # above at release time.
-plecto-host = { path = "crates/host", version = "0.16.3" }
-plecto-control = { path = "crates/control", version = "0.16.3" }
-plecto-server = { path = "crates/server", version = "0.16.3" }
+plecto-host = { path = "crates/host", version = "0.17.0" }
+plecto-control = { path = "crates/control", version = "0.17.0" }
+plecto-server = { path = "crates/server", version = "0.17.0" }
 # wasmtime 51.0.x continues the M3 Stage 1 host async line (ADR 000021; Component Model async +
 # WASI 0.3). 51 adds no newly default-on Cranelift proposals; GC (47), exception handling (47),
 # and wide-arithmetic (49) stay explicitly turned off (deny-by-default, crates/host/src/engine.rs).
