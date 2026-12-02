@@ -141,7 +141,7 @@ jobs:
         with:
           go-version: "1.27.4"
       - name: Install docdag (version-pinned)
-        run: go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.8.0
+        run: go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.9.0
       # checkout leaves no remote-tracking ref for a PR's base branch, so fetch the one branch the
       # immutability check reads. BASE_REF goes through the environment rather than being expanded
       # into the script, so the branch name is data and never shell.
