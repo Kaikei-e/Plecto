@@ -73,7 +73,7 @@ bash build.sh          # npm ci + componentize + zero-WASI assertion
 ```
 
 Produces `dist/filter_tokenlimit_js.wasm` (~12 MB — the StarlingMonkey engine is a fixed cost,
-independent of filter size). Requires node ≥ 20 and `wasm-tools` ≥ 1.252 on PATH.
+independent of filter size). Requires node ≥ 22 and `wasm-tools` ≥ 1.252 on PATH.
 
 `build.mjs` disables every WASI-backed engine feature (`random`, `stdio`, `clocks`, `http`,
 `fetch-event`), so the component imports **only** the plecto host-API — the property the

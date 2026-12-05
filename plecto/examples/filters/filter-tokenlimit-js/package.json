@@ -7,10 +7,11 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
-    "@bytecodealliance/componentize-js": "0.24.0"
+    "@bytecodealliance/componentize-js": "0.25.0"
   },
   "overrides": {
     "@bytecodealliance/componentize-js": "$@bytecodealliance/componentize-js",
-    "minimatch": "11.0.9"
+    "minimatch": "11.0.10",
+    "tar": "8.1.3"
   }
 }

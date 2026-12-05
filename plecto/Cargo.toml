@@ -42,12 +42,12 @@ plecto-server = { path = "crates/server", version = "0.17.0" }
 # wasmtime 51.0.x continues the M3 Stage 1 host async line (ADR 000021; Component Model async +
 # WASI 0.3). 51 adds no newly default-on Cranelift proposals; GC (47), exception handling (47),
 # and wide-arithmetic (49) stay explicitly turned off (deny-by-default, crates/host/src/engine.rs).
-# The async / bindgen API is still moving on this line, so we track the latest 51 patch (Cargo.lock
-# pins the resolved build).
+# The 51.0.1 floor requires the 2026-12-04 security patch (17 advisories across runtime, Cranelift,
+# and wasi-http, including GHSA-6gh3-x826-qmwh). Cargo.lock pins the resolved build.
 # `default-features = false` drops `cache` (`wasmtime-internal-cache`), which Plecto never uses
 # and which pins `zstd 0.13` (`zstd-safe 7.3.0` / `zstd-sys 2.0.16`, RUSTSEC-2026-0403 /
 # RUSTSEC-2026-0410); all other default features are retained.
-wasmtime = { version = "51.0.0", default-features = false, features = [
+wasmtime = { version = "51.0.1", default-features = false, features = [
     "addr2line",
     "anyhow",
     "async",
@@ -76,8 +76,8 @@ wasmtime = { version = "51.0.0", default-features = false, features = [
 ] }
 # wasmtime-wasi / wasmtime-wasi-http must be bumped in LOCKSTEP with `wasmtime` above — declared
 # here (not inline in crates/host) so a partial bump cannot produce two wasmtime stacks.
-wasmtime-wasi = "51.0.0"
-wasmtime-wasi-http = "51.0.0"
+wasmtime-wasi = "51.0.1"
+wasmtime-wasi-http = "51.0.1"
 # wit-component must stay on the wasm-tools series `wasmtime` above bundles (51.0.x ⇒ 0.263):
 # `bindgen!(include_component_type)` encodes each world with wasmtime's own copy, and the static
 # contract gate decodes it through wasmtime's `wit_parser` re-export — two series would not even

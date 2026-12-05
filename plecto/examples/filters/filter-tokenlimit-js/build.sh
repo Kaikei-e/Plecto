@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the JavaScript token-cost limiter into a zero-WASI plecto:filter component.
 #
-# Requires: node >= 20 + npm, wasm-tools >= 1.252 on PATH.
+# Requires: node >= 22 + npm, wasm-tools >= 1.252 on PATH.
 #
 # ComponentizeJS embeds the StarlingMonkey engine (~12 MB fixed cost, independent of
 # filter code size). build.mjs disables every WASI-backed engine feature

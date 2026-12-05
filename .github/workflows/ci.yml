@@ -92,9 +92,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           components: rustfmt
       - run: cargo fmt --all -- --check
       # Every example filter guest is a SEPARATE workspace; loop them all so a new guest
@@ -164,9 +164,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           components: clippy
           targets: wasm32-unknown-unknown, wasm32-wasip2, wasm32-wasip3
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -207,9 +207,9 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           # Default features build only the zero-WASI guests (build.rs) — no wasip2 here.
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -252,9 +252,9 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown, wasm32-wasip2, wasm32-wasip3
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -280,13 +280,13 @@ jobs:
           set -euo pipefail
           curl -sSL -o wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.263.0/wasm-tools-1.263.0-x86_64-linux.tar.gz
           echo "21c036c1740a0552124c79c6e2170cb61c5b016005671a6d5bc06cf642165431  wasm-tools.tar.gz" | sha256sum -c -
-          curl -sSL -o wit-bindgen.tar.gz https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.63.0/wit-bindgen-0.63.0-x86_64-linux.tar.gz
-          echo "bf4efe883ab70d34a4740253911dda20caf895d58a003af58369506b04684cbe  wit-bindgen.tar.gz" | sha256sum -c -
+          curl -sSL -o wit-bindgen.tar.gz https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.64.0/wit-bindgen-0.64.0-x86_64-linux.tar.gz
+          echo "ae58fb92f6ceecff1d602105f18ef6e7c4f2f9f4e27125467057e8b9fe6c22d4  wit-bindgen.tar.gz" | sha256sum -c -
           curl -sSL -o wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz
           echo "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4  wasi-sdk.tar.gz" | sha256sum -c -
           tar xzf wasm-tools.tar.gz && tar xzf wit-bindgen.tar.gz && tar xzf wasi-sdk.tar.gz
           echo "${{ runner.temp }}/wasm-tools-1.263.0-x86_64-linux" >> "$GITHUB_PATH"
-          echo "${{ runner.temp }}/wit-bindgen-0.63.0-x86_64-linux" >> "$GITHUB_PATH"
+          echo "${{ runner.temp }}/wit-bindgen-0.64.0-x86_64-linux" >> "$GITHUB_PATH"
           echo "WASI_SDK_PATH=${{ runner.temp }}/wasi-sdk-34.0-x86_64-linux" >> "$GITHUB_ENV"
       - name: Install MoonBit
         run: |
@@ -296,13 +296,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.4"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
       - name: Install TinyGo / wkg (sha256-pinned; wasm-tools already on PATH)
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
+          # Held at v0.44.0: v0.45.0 switches `-target=wasip2` to wasi-libc, emitting
+          # `wasi:cli/exit@0.2.12::exit-with-code`, which fails `wasm-tools component new` until
+          # filter-{hello,tokenlimit}-go migrate from `wasi:cli/imports@0.2.0` to `0.2.12`.
           curl -sSL -o tinygo.tar.gz https://github.com/tinygo-org/tinygo/releases/download/v0.44.0/tinygo0.44.0.linux-amd64.tar.gz
           echo "ed0f45543a49ff2a99120a5a1b8814a0750e1fda1a66f8e2a0a172576134aaf9  tinygo.tar.gz" | sha256sum -c -
           curl -sSL -o wkg https://github.com/bytecodealliance/wasm-pkg-tools/releases/download/v0.16.3/wkg-x86_64-unknown-linux-gnu
@@ -376,9 +379,9 @@ jobs:
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost &
           echo "$!" > /tmp/disk-rm.pid
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown, wasm32-wasip2
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -419,9 +422,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown, wasm32-wasip2
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -461,9 +464,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           components: clippy
           targets: wasm32-unknown-unknown,wasm32-wasip2,wasm32-wasip3
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -554,13 +557,13 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          version=0.22.2
+          version=0.22.3
           archive="${RUNNER_TEMP}/cargo-deny.tar.gz"
           tool_dir="${RUNNER_TEMP}/cargo-deny"
           # Official EmbarkStudios release asset, SHA-256 pinned (not a mutable tag).
           curl -fsSL -o "${archive}" \
             "https://github.com/EmbarkStudios/cargo-deny/releases/download/${version}/cargo-deny-${version}-x86_64-unknown-linux-musl.tar.gz"
-          echo "9f831cfb5d03a5093c0810091a7bd3b5e4724a1288cbe5718d8ce8cef2590adf  ${archive}" | sha256sum -c -
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  ${archive}" | sha256sum -c -
           mkdir -p "${tool_dir}"
           tar xzf "${archive}" -C "${tool_dir}"
           cargo_deny="${tool_dir}/cargo-deny-${version}-x86_64-unknown-linux-musl/cargo-deny"
@@ -601,7 +604,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239 # v2.9
+      - uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
         with:
           manifest-path: plecto/Cargo.toml
           package: plecto-host,plecto-control,plecto-server

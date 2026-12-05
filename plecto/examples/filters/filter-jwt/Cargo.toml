@@ -8,7 +8,7 @@
 # the outbound-http host's wasmtime-wasi grant. Declares its own [workspace].
 [package]
 name = "filter-jwt"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2024"
 license = "Apache-2.0"
 
@@ -16,7 +16,7 @@ license = "Apache-2.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-wit-bindgen = "0.63"
+wit-bindgen = "0.64"
 wasi = "0.14"
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["std"] }
