@@ -118,7 +118,7 @@ dispatch は **≈ 1.4 µs/req**（[performance](performance/README.md)）。原
 
 ```bash
 IMAGE=ghcr.io/kaikei-e/plecto
-TAG=0.17.0   # 最新リリースを選ぶ: https://github.com/Kaikei-e/PlectoProxy/releases
+TAG=0.17.1   # 最新リリースを選ぶ: https://github.com/Kaikei-e/PlectoProxy/releases
 DIGEST=$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')
 
 docker run --rm ghcr.io/sigstore/cosign/cosign:v3.1.1 verify "$IMAGE@$DIGEST" \
