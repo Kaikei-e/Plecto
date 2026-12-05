@@ -30,6 +30,86 @@ All notable changes to Plecto are documented here. The format follows
   the same supply-chain bar Plecto's own filter loading enforces. Verify commands are in the
   release notes of each release.
 
+## [0.17.1] - 2026-12-05
+
+Patch release: locks the Wasmtime stack to `51.0.1` (17 security advisories disclosed 2026-12-04),
+updates `rustls` to `0.23.48`, clears all 32 open npm Dependabot alerts (`node-tar`) and a new
+`minimatch` advisory in the JavaScript example guests, moves the container runtime base from the
+deprecated `cc-debian12` image to `cc-debian13:nonroot`, bumps the Rust toolchain pin to `1.100.1`
+and guest `wit-bindgen` to `0.64`, and refreshes lockfiles and CI pins. No WIT contract, manifest
+schema, CLI, `plecto::access` field, or library API change from 0.17.0 (`cargo semver-checks`
+0.52.0 against crates.io 0.17.0: 208/208 checks pass, 71 skipped, no semver update required on each
+of `plecto-host`, `plecto-control`, and `plecto-server` with `--default-features`). **Filters built
+for earlier releases need no rebuild**: the contract stays at `plecto:filter@0.4.0` (all four
+shipped contract versions keep loading), and the `wasm-tools` / `wit-component` series stays at
+`0.263`.
+
+### Security
+
+- **Runtime: `wasmtime` 51.0.0 → 51.0.1** (`wasmtime-wasi` and `wasmtime-wasi-http` in lockstep,
+  including `plecto/spike/streaming-async/host` and the previously stale `plecto/fuzz/Cargo.lock`),
+  covering the 17 advisories fixed in the 2026-12-04 security release (`GHSA-6gh3-x826-qmwh`,
+  `GHSA-wpp4-fx5c-2pjv`, `GHSA-grwg-pjfq-cww7`, `GHSA-5465-gf7f-ghgp`, `GHSA-ww46-ggg6-p7m4`,
+  `GHSA-m52w-cccm-qw7c`, `GHSA-pv4f-cfmc-gph7`, `GHSA-52vg-7v39-w5jm`, `GHSA-w2v8-7333-jx5p`,
+  `GHSA-68w3-gjjh-vrrc`, `GHSA-hp5q-cm98-8mcj`, `GHSA-fc7q-w4mv-833p`, `GHSA-3w86-2w25-m799`,
+  `GHSA-6f38-8qp3-g7gf`, `GHSA-2w65-gj86-pqc2`, `GHSA-jhrw-5vg6-wjrr`, `GHSA-gwgc-gc57-mv5f`). No
+  newly default-on Cranelift proposals; `wasm_gc(false)`, `wasm_exceptions(false)`, and
+  `wasm_wide_arithmetic(false)` stay explicitly disabled in both engine configs.
+- **TLS: `rustls` 0.23.46 → 0.23.48**: picks up the TLS 1.3 `EndOfEarlyData` record-boundary fix
+  (mitigated in Plecto because `max_early_data_size` is pinned to `0`, 0-RTT off) and the RFC 9001
+  QUIC `NewSessionTicket` fix, plus P-384 classical key-exchange reprioritization behind
+  `X25519MLKEM768`.
+- **JavaScript example guests clear 32 Dependabot alerts (`tar` 8.1.3) and `CVE-2026-141514`
+  (`minimatch` 11.0.10)**: `filter-hello-js` and `filter-tokenlimit-js` transitively depended on
+  `tar@7.5.24` (`CVE-2026-140234`–`140252`, fixed in `8.0.0` / `8.0.2`) via
+  `@bytecodealliance/weval@0.5.1` (`"tar": "^7.5.19"`). Both `package.json` files add npm override
+  `"tar": "8.1.3"` and raise the existing `"minimatch"` override from `11.0.9` to `11.0.10`
+  (`GHSA-3924-r96c-gp9w`). Caveat: `node-tar` 8 removes Node.js Writable streams from
+  `tar.extract()`, so `weval`'s `getWeval()` would fail if `enableAot` were turned on; neither
+  guest enables `enableAot`, and no `tar` or `minimatch` code enters the built zero-WASI `.wasm`
+  components. Lockfiles are regenerated from scratch (`npm audit` reports 0 vulnerabilities), and
+  the documented Node requirement in both `build.sh` scripts and `filter-tokenlimit-js/README.md`
+  moves to `>= 22`.
+- **Container runtime image (`Dockerfile`)**: moves from `gcr.io/distroless/cc-debian12:nonroot`
+  (deprecated and unbuilt since September 2026, `GoogleContainerTools/distroless#2129`) to
+  `gcr.io/distroless/cc-debian13:nonroot`. The builder stage remains `rust:1.100.1-bookworm`
+  (glibc 2.36) so standalone Linux release tarballs keep running on Debian 12 and Ubuntu 24.04
+  while staying forward-compatible with Debian 13 (glibc 2.41); `plecto` links only `libc`,
+  `libm`, and `libgcc_s`.
+- **`RUSTSEC-2026-0543` (`chrono` via `sigstore` 0.15.1)**: still ignored in `plecto/deny.toml`
+  because no `sigstore` release drops `chrono` yet (`sigstore/sigstore-rs#660`).
+
+### Changed
+
+- **Rust toolchain pin**: `1.100.0` → `1.100.1` (`plecto/rust-toolchain.toml`, `Dockerfile`, and
+  `.github/workflows/{ci,release,bench}.yml`); workspace MSRV stays `rust-version = "1.100"`.
+- **Guest toolchain: `wit-bindgen` 0.63 → 0.64** across all 18 Rust guest / fixture / bench / spike
+  manifests, the vendored `plecto new-filter` template (`crates/plecto/templates/filter-template`),
+  and the CI `wit-bindgen` CLI (`0.64.0`). `wit-component` (`0.263`) and the pinned `wasm-tools`
+  CLI (`1.263.0`) stay held on the `0.263` series bundled by `wasmtime 51.0.1` (ADR 000114 /
+  000125; `wasm-tools 1.264.0` waits for `wasmtime 52.0.0`).
+- **Reference-filter shelf republished**: `filters/jwt` `0.1.13` → `0.1.14`, `filters/cors`
+  `0.2.7` → `0.2.8`, `filters/apikey` `0.1.13` → `0.1.14`, `filters/extauthz` `0.2.5` → `0.2.6`
+  (ADR 000080 — filter tags are immutable; `wit-bindgen` `0.64` updates generated component bytes,
+  plus `sha2` `0.11.3` in `filter-jwt`). Compatibility matrix (`docs/reference-filters.md`) updated
+  to match.
+- **Dependency refresh**: all 21 tracked `Cargo.lock` files (and gitignored `plecto/fuzz/Cargo.lock`,
+  which jumped from stale `wasmtime 50.0.3` / `redb 4.6.0` / `wit-component 0.261.0`), moving
+  `redb` `5.0.0` → `5.0.1`, `brotli` `9.1.3` → `9.1.5`, `http` `1.5.0` → `1.6.0`, `sha2`
+  `0.11.2` → `0.11.3`, `rcgen` `0.14.10` → `0.14.11`, and test-only `wat` `1.263.0` → `1.264.0`.
+- **Polyglot guests & charting tooling**: `filter-hello-js` and `filter-tokenlimit-js` move
+  `@bytecodealliance/componentize-js` `0.24.0` → `0.25.0`; `filter-tokenlimit-go` moves
+  `github.com/tidwall/gjson` `v1.20.7` → `v1.21.2` (`match v1.2.0`, `pretty v1.3.1`), preserving
+  `go 1.26.4` and `go.bytecodealliance.org/cm v0.3.0`; `performance/flint/package-lock.json`
+  refreshes `jose` `6.2.18` → `6.3.0` (`npm audit` 0 vulnerabilities).
+- **CI and local bench pins**: `actions/setup-node` `v7.1.0` → `v7.2.0`,
+  `obi1kenobi/cargo-semver-checks-action` `v2.9` → `v2.10`, `docdag` `v0.8.0` → `v0.9.0`,
+  `cargo-deny` `0.22.2` → `0.22.3`, and `bench/docker-compose.yml` moves `grafana/grafana`
+  `11.4.0` → `13.3.2` (EOL / CVE cleanup) and `influxdb` `1.8` → `1.11`. `tinygo` stays held at
+  `v0.44.0`: `v0.45.0` switches `-target=wasip2` to `wasi-libc`, emitting
+  `wasi:cli/exit@0.2.12::exit-with-code`, which fails `wasm-tools component new` until both Go
+  guests migrate off `wasi:cli/imports@0.2.0`.
+
 ## [0.17.0] - 2026-11-30
 
 Minor-line release carrying the wasmtime 50 → 51 major bump ([ADR 000125](docs/ADR/000125.md),
