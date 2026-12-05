@@ -27,7 +27,7 @@
 # Base images are referenced by tag for readability; pin them by digest in a production fork
 # (`docker buildx imagetools inspect <image>` prints the current digest).
 
-ARG RUST_VERSION=1.100.0
+ARG RUST_VERSION=1.100.1
 # "source" (default) compiles plecto/ with the pinned Rust toolchain below; "prebuilt" copies a
 # binary from the `prebuilt` build context instead. BuildKit only executes the stage that
 # `build-${SOURCE}` actually resolves to, so picking "prebuilt" skips the Rust toolchain entirely.
@@ -60,7 +60,9 @@ FROM build-${SOURCE} AS build
 # distroless/cc: glibc + libgcc + CA certificates and nothing else — the smallest base that runs
 # a dynamically-linked glibc binary. (A static musl build would allow distroless/static, but
 # aws-lc-sys makes musl cross-builds toolchain-heavy; revisit if/when that dependency drops out.)
-FROM gcr.io/distroless/cc-debian12:nonroot
+# cc-debian12 was deprecated and unbuilt as of Sept 2026 (GoogleContainerTools/distroless#2129);
+# the bookworm-built binary's glibc 2.36 symbols are forward-compatible with Debian 13's glibc 2.41.
+FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --chmod=755 --from=build /plecto /usr/local/bin/plecto
 ENTRYPOINT ["/usr/local/bin/plecto"]
 # The manifest is the single static source of config (`[listen]` included). Mount the deploy

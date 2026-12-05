@@ -2,7 +2,7 @@
 # Nothing here talks to any cloud/SaaS — all on localhost. Plecto + k6 run on the host.
 services:
   influxdb:
-    image: influxdb:1.8
+    image: influxdb:1.11
     container_name: plecto-bench-influxdb
     ports:
       - "127.0.0.1:8086:8086"
@@ -16,7 +16,7 @@ services:
     # No volume on purpose: each bench run starts from a clean series store.
 
   grafana:
-    image: grafana/grafana:11.4.0
+    image: grafana/grafana:13.3.2
     container_name: plecto-bench-grafana
     ports:
       - "127.0.0.1:3000:3000"

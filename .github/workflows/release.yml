@@ -191,20 +191,20 @@ jobs:
         with:
           persist-credentials: false
       # Compile inside a Debian bookworm container — NOT dtolnay/rust-toolchain directly on the
-      # ubuntu-24.04(-arm) runner. The runner's glibc (2.39) is newer than the runtime image's,
-      # gcr.io/distroless/cc-debian12 (glibc 2.36, verified 2026-07-03); a binary linked against
-      # the newer one refuses to start there ("GLIBC_2.38 not found"). Bookworm's older glibc
-      # runs fine on both the container-build job's distroless base and self-hosters' own
-      # systems, and it's the same base image the Dockerfile's from-source path already used.
+      # ubuntu-24.04(-arm) runner. The container runtime image is gcr.io/distroless/cc-debian13
+      # (glibc 2.41), while the builder deliberately stays on Debian bookworm (glibc 2.36) so
+      # standalone release binaries run on Ubuntu 24.04 (glibc 2.39) & Debian 12 (glibc 2.36)
+      # AND remain forward-compatible with Debian 13 (glibc 2.41) — matching the base image the
+      # Dockerfile's from-source path uses.
       # cargo-auditable embeds the exact dependency list in the binary itself, so scanners
       # (syft >= 1.15 reads it) can audit a deployed plecto without the source tree.
-      - name: Build release binary (Debian bookworm container, matches the runtime image's glibc)
+      - name: Build release binary (Debian bookworm container, glibc 2.36 baseline)
         run: |
           FEATURES=''
           if [ "${{ matrix.profile }}" != "minimal" ]; then
             FEATURES="--features ${{ matrix.profile }}"
           fi
-          docker run --rm -e "FEATURES=${FEATURES}" -v "${{ github.workspace }}:/src" -w /src rust:1.100.0-bookworm bash -euxc '
+          docker run --rm -e "FEATURES=${FEATURES}" -v "${{ github.workspace }}:/src" -w /src rust:1.100.1-bookworm bash -euxc '
             apt-get update && apt-get install -y --no-install-recommends cmake clang
             cargo install cargo-auditable --locked
             cargo auditable build --manifest-path plecto/Cargo.toml --release --locked -p plecto ${FEATURES}
@@ -527,9 +527,9 @@ jobs:
           persist-credentials: false
       # Same toolchain shape as ci.yml's build job: rust-toolchain.toml pins the channel and
       # wasm32-unknown-unknown; wasm32-wasip2 (the outbound guests' target) is added here.
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.0 zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # 1.100.1 zizmor: ignore[ref-version-mismatch]
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown, wasm32-wasip2
       - name: Install wasm-tools + wkg (sha256-pinned, same pins as ci.yml)
         working-directory: ${{ runner.temp }}

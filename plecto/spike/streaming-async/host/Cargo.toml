@@ -11,8 +11,8 @@ name = "streaming-host"
 path = "src/main.rs"
 
 [dependencies]
-wasmtime = { version = "51.0.0", default-features = false, features = ["async", "component-model", "component-model-async", "cranelift", "runtime", "std"] }
-wasmtime-wasi = "51.0.0"
+wasmtime = { version = "51.0.1", default-features = false, features = ["async", "component-model", "component-model-async", "cranelift", "runtime", "std"] }
+wasmtime-wasi = "51.0.1"
 tokio = { version = "1", features = ["macros", "rt"] }
 
 [workspace]
